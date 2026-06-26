@@ -5,6 +5,16 @@ import { useAppStore } from "@/store/app.store";
 import { useReminderStore } from "@/store/reminder.store";
 import { formatINR, getDaysDifference } from "@/lib/utils";
 import { showToast } from "@/lib/toast";
+import { 
+  BrainCircuit, 
+  TrendingDown, 
+  AlertTriangle, 
+  Info, 
+  CheckCircle2,
+  RefreshCw,
+  Calculator,
+  LayoutList
+} from "lucide-react";
 
 function getOffsetDateStr(offsetDays: number) {
   const d = new Date();
@@ -38,7 +48,7 @@ export default function AnalyticsPage() {
 
   const handleSimulate = () => {
     setSimBalance(Number(localSimBalance));
-    showToast("AI Audit Complete", "Recalculated payment alerts with simulated account balance.", "success");
+    showToast("Analysis Complete", "Recalculated payment alerts with simulated balance.", "success");
   };
 
   const activeReminders = reminders.filter((r) => !r.completed);
@@ -114,7 +124,7 @@ export default function AnalyticsPage() {
 
   // --- SVG CHART GENERATION MATH ---
   const width = 800;
-  const height = 250;
+  const height = 300;
   const margin = { top: 40, right: 40, bottom: 40, left: 60 };
   const innerWidth = width - margin.left - margin.right;
   const innerHeight = height - margin.top - margin.bottom;
@@ -200,216 +210,258 @@ export default function AnalyticsPage() {
   const hideTooltip = () => setTooltip({ ...tooltip, visible: false });
 
   return (
-    <section id="view-insights" className="app-view active">
-      <div className="insights-header-card">
-        <div className="insights-header-info">
-          <h2>Smart AI Outflow Analysis</h2>
-          <p>AlertHub AI continuously reviews your upcoming payment schedules to analyze liquidity levels, find potential payment conflicts, and alert you of major due date clusters.</p>
+    <div className="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-500">
+      
+      {/* Header Hero */}
+      <div className="bg-primary text-primary-foreground rounded-2xl p-8 relative overflow-hidden shadow-lg">
+        <div className="absolute top-0 right-0 p-8 opacity-20 pointer-events-none transform translate-x-12 -translate-y-12">
+          <BrainCircuit className="w-64 h-64" />
         </div>
-        <div className="insights-header-visual">
-          <div className="num" id="ai-est-outflow">{formatINR(total7DayOutflow)}</div>
-          <div className="lbl">7-Day Outflow Expected</div>
+        <div className="relative z-10 max-w-2xl">
+          <h2 className="text-3xl font-bold tracking-tight mb-2">Smart Intelligence</h2>
+          <p className="text-primary-foreground/80 mb-6 text-lg">
+            Alert Guard AI continuously reviews your upcoming payment schedules to analyze liquidity levels, find potential payment conflicts, and alert you of major due date clusters.
+          </p>
+          <div className="inline-flex items-center gap-4 bg-background/20 backdrop-blur-md border border-background/20 rounded-xl p-4">
+            <div>
+              <div className="text-xs font-medium uppercase tracking-wider text-primary-foreground/70 mb-1">7-Day Outflow Expected</div>
+              <div className="text-3xl font-mono font-bold">{formatINR(total7DayOutflow)}</div>
+            </div>
+            <TrendingDown className="w-10 h-10 text-primary-foreground/60" />
+          </div>
         </div>
       </div>
 
-      <div className="panel-card insights-chart-card">
-        <div className="panel-header">
-          <h2>7-Day Outflow &amp; Projected Cash Flow</h2>
-          <div className="chart-legend">
-            <div className="legend-item">
-              <span className="legend-dot balance"></span>
-              <span>Projected Balance</span>
+      <div className="grid grid-cols-1 xl:grid-cols-3 gap-8">
+        
+        {/* Chart Column */}
+        <div className="xl:col-span-2 space-y-8">
+          <div className="bg-card border border-border rounded-xl shadow-sm p-6 hover-lift">
+            <div className="flex items-center justify-between mb-6">
+              <h3 className="text-lg font-semibold tracking-tight">Projected Cash Flow</h3>
+              <div className="flex items-center gap-4 text-xs font-medium">
+                <div className="flex items-center gap-2">
+                  <span className="w-3 h-3 rounded-full bg-primary shadow-[0_0_8px_rgba(79,70,229,0.5)]"></span>
+                  <span className="text-muted-foreground">Projected Balance</span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <span className="w-3 h-3 rounded-full bg-slate-300 dark:bg-slate-700"></span>
+                  <span className="text-muted-foreground">Daily Outflows</span>
+                </div>
+              </div>
             </div>
-            <div className="legend-item">
-              <span className="legend-dot outflow"></span>
-              <span>Daily Outflows</span>
-            </div>
-          </div>
-        </div>
-        <div className="chart-container-wrapper" style={{ position: "relative" }}>
-          <svg id="insights-flow-chart" viewBox={`0 0 ${width} ${height}`} width="100%" height="100%">
-            {/* Grid Lines */}
-            {yTicks.map((tick, i) => (
-              <g key={`ytick-${i}`}>
-                <line x1={margin.left} y1={tick.y} x2={width - margin.right} y2={tick.y} className="chart-grid-line" />
-                <text x={margin.left - 10} y={tick.y + 4} className="chart-label" style={{ textAnchor: "end" }}>
-                  {formatINR(tick.val).replace(/\.\d+/, "")}
-                </text>
-              </g>
-            ))}
 
-            {/* Zero Line */}
-            {minYVal < 0 && (
-              <g>
-                <line x1={margin.left} y1={getY(0)} x2={width - margin.right} y2={getY(0)} className="chart-zero-line" />
-                <text x={width - margin.right} y={getY(0) - 6} className="chart-label" style={{ textAnchor: "end", fill: "var(--danger)", fontWeight: 700, fontSize: "0.65rem" }}>
-                  Deficit Limit (₹0)
-                </text>
-              </g>
-            )}
+            <div className="chart-container-wrapper relative w-full h-[300px]">
+              <svg viewBox={`0 0 ${width} ${height}`} width="100%" height="100%" className="overflow-visible">
+                {/* Grid Lines */}
+                {yTicks.map((tick, i) => (
+                  <g key={`ytick-${i}`}>
+                    <line x1={margin.left} y1={tick.y} x2={width - margin.right} y2={tick.y} stroke="currentColor" strokeOpacity="0.1" strokeDasharray="4 4" />
+                    <text x={margin.left - 10} y={tick.y + 4} fill="currentColor" opacity="0.5" fontSize="11" textAnchor="end" className="font-mono">
+                      {formatINR(tick.val).replace(/\.\d+/, "")}
+                    </text>
+                  </g>
+                ))}
 
-            {/* Axis Lines */}
-            <line x1={margin.left} y1={bottomAxisY} x2={width - margin.right} y2={bottomAxisY} className="chart-axis-line" />
-            <line x1={margin.left} y1={margin.top} x2={margin.left} y2={bottomAxisY} className="chart-axis-line" />
+                {/* Zero Line */}
+                {minYVal < 0 && (
+                  <g>
+                    <line x1={margin.left} y1={getY(0)} x2={width - margin.right} y2={getY(0)} stroke="#E11D48" strokeWidth="2" strokeDasharray="6 4" opacity="0.6" />
+                    <text x={width - margin.right} y={getY(0) - 6} fill="#E11D48" fontSize="10" fontWeight="bold" textAnchor="end">
+                      Deficit Limit (₹0)
+                    </text>
+                  </g>
+                )}
 
-            {/* Bars */}
-            {outflows.map((outflow, i) => {
-              if (outflow === 0) return null;
-              const barWidth = 26;
-              const xPos = getX(i) - barWidth / 2;
-              const barY = getY(outflow);
-              const barHeight = Math.max(4, zeroBaseY - barY);
-              const isDanger = balances[i] < 0;
+                {/* Axis Lines */}
+                <line x1={margin.left} y1={bottomAxisY} x2={width - margin.right} y2={bottomAxisY} stroke="currentColor" strokeOpacity="0.2" strokeWidth="2" />
 
-              return (
-                <rect
-                  key={`bar-${i}`}
-                  x={xPos}
-                  y={barY}
-                  width={barWidth}
-                  height={barHeight}
-                  className={`chart-bar ${isDanger ? "danger" : ""}`}
-                  onMouseEnter={(e) => handleMouseMove(e, dates[i], outflow, balances[i], "outflow")}
-                  onMouseMove={(e) => handleMouseMove(e, dates[i], outflow, balances[i], "outflow")}
-                  onMouseLeave={hideTooltip}
+                {/* Bars */}
+                {outflows.map((outflow, i) => {
+                  if (outflow === 0) return null;
+                  const barWidth = 24;
+                  const xPos = getX(i) - barWidth / 2;
+                  const barY = getY(outflow);
+                  const barHeight = Math.max(4, zeroBaseY - barY);
+                  const isDanger = balances[i] < 0;
+
+                  return (
+                    <rect
+                      key={`bar-${i}`}
+                      x={xPos}
+                      y={barY}
+                      width={barWidth}
+                      height={barHeight}
+                      rx="4"
+                      fill={isDanger ? "#E11D48" : "currentColor"}
+                      opacity={isDanger ? 0.6 : 0.15}
+                      className="transition-all duration-300 cursor-pointer hover:opacity-40"
+                      onMouseEnter={(e) => handleMouseMove(e, dates[i], outflow, balances[i], "outflow")}
+                      onMouseMove={(e) => handleMouseMove(e, dates[i], outflow, balances[i], "outflow")}
+                      onMouseLeave={hideTooltip}
+                    />
+                  );
+                })}
+
+                {/* Area & Line */}
+                <path 
+                  d={areaD} 
+                  fill={hasDeficit ? "url(#dangerGrad)" : "url(#primaryGrad)"} 
+                  opacity="0.2" 
+                  className="chart-area-anim" 
                 />
-              );
-            })}
+                <path 
+                  d={lineD} 
+                  fill="none" 
+                  stroke={hasDeficit ? "#E11D48" : "#4F46E5"} 
+                  strokeWidth="3" 
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  className="chart-line-anim drop-shadow-md" 
+                />
 
-            {/* Area & Line */}
-            <path d={areaD} className={`chart-area ${hasDeficit ? "danger" : ""}`} />
-            <path d={lineD} className={`chart-line ${hasDeficit ? "danger" : ""}`} style={{ strokeDashoffset: "0" }} />
+                <defs>
+                  <linearGradient id="primaryGrad" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stopColor="#4F46E5" stopOpacity="0.8" />
+                    <stop offset="100%" stopColor="#4F46E5" stopOpacity="0" />
+                  </linearGradient>
+                  <linearGradient id="dangerGrad" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stopColor="#E11D48" stopOpacity="0.8" />
+                    <stop offset="100%" stopColor="#E11D48" stopOpacity="0" />
+                  </linearGradient>
+                </defs>
 
-            {/* Dots */}
-            {points.map((p, i) => (
-              <circle
-                key={`dot-${i}`}
-                cx={p.x}
-                cy={p.y}
-                r="5"
-                className={`chart-dot ${balances[i] < 0 ? "danger" : ""}`}
-                onMouseEnter={(e) => handleMouseMove(e, dates[i], outflows[i], balances[i], "balance")}
-                onMouseMove={(e) => handleMouseMove(e, dates[i], outflows[i], balances[i], "balance")}
-                onMouseLeave={hideTooltip}
-              />
-            ))}
+                {/* Dots */}
+                {points.map((p, i) => (
+                  <circle
+                    key={`dot-${i}`}
+                    cx={p.x}
+                    cy={p.y}
+                    r="5"
+                    fill={balances[i] < 0 ? "#E11D48" : "#4F46E5"}
+                    stroke="var(--card)"
+                    strokeWidth="2"
+                    className="transition-transform duration-200 cursor-pointer hover:scale-150"
+                    onMouseEnter={(e) => handleMouseMove(e, dates[i], outflows[i], balances[i], "balance")}
+                    onMouseMove={(e) => handleMouseMove(e, dates[i], outflows[i], balances[i], "balance")}
+                    onMouseLeave={hideTooltip}
+                  />
+                ))}
 
-            {/* X-axis Labels */}
-            {dates.map((d, i) => {
-              let displayStr = "";
-              if (i === 0) displayStr = "Today";
-              else if (i === 1) displayStr = "Tomorrow";
-              else {
-                displayStr = new Date(d).toLocaleDateString("en-IN", { day: "numeric", month: "short" });
-              }
-              return (
-                <text key={`xlab-${i}`} x={getX(i)} y={bottomAxisY + 22} className="chart-label x-axis">
-                  {displayStr}
-                </text>
-              );
-            })}
-          </svg>
+                {/* X-axis Labels */}
+                {dates.map((d, i) => {
+                  let displayStr = "";
+                  if (i === 0) displayStr = "Today";
+                  else if (i === 1) displayStr = "Tomorrow";
+                  else {
+                    displayStr = new Date(d).toLocaleDateString("en-IN", { day: "numeric", month: "short" });
+                  }
+                  return (
+                    <text key={`xlab-${i}`} x={getX(i)} y={bottomAxisY + 24} fill="currentColor" opacity="0.6" fontSize="12" fontWeight="500" textAnchor="middle">
+                      {displayStr}
+                    </text>
+                  );
+                })}
+              </svg>
 
-          {/* Tooltip */}
-          <div
-            className={`chart-tooltip ${tooltip.visible ? "active" : ""}`}
-            id="chart-tooltip"
-            style={{ position: "absolute", pointerEvents: "none", left: tooltip.x, top: tooltip.y }}
-          >
-            {tooltip.visible && (
-              <>
-                <div className="tooltip-date">
-                  {new Date(tooltip.dateStr).toLocaleDateString("en-IN", { weekday: "short", day: "numeric", month: "short", year: "numeric" })}
-                </div>
-                <div className="tooltip-row" style={{ fontWeight: tooltip.activeType === "outflow" ? 700 : "normal" }}>
-                  <span className="tooltip-label">Daily Outflow:</span>
-                  <span className={`tooltip-value outflow-val ${tooltip.balance < 0 ? "danger" : ""}`}>{formatINR(tooltip.outflow)}</span>
-                </div>
-                <div className="tooltip-row" style={{ fontWeight: tooltip.activeType === "balance" ? 700 : "normal" }}>
-                  <span className="tooltip-label">Projected Balance:</span>
-                  <span className={`tooltip-value balance-val ${tooltip.balance < 0 ? "danger" : ""}`}>{formatINR(tooltip.balance)}</span>
-                </div>
-              </>
-            )}
-          </div>
-        </div>
-      </div>
-
-      <div className="insights-grid">
-        <div className="insights-column">
-          <div className="panel-card">
-            <div className="panel-header">
-              <h2>AI Insights &amp; Cash Flow Advisory</h2>
-            </div>
-            <div style={{ display: "flex", flexDirection: "column", gap: "1rem" }} id="insights-card-container">
-              {insights.map((ins, idx) => (
-                <div key={idx} className={`insight-item-card insight-${ins.type}`}>
-                  <div className={`insight-item-icon ${ins.type === "danger" ? "danger" : ins.type === "warning" ? "warning" : ins.type === "success" ? "success" : "primary"}`}>
-                    {ins.type === "danger" && <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" style={{ width: "20px", height: "20px" }}><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>}
-                    {ins.type === "warning" && <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" style={{ width: "20px", height: "20px" }}><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>}
-                    {ins.type === "success" && <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" style={{ width: "20px", height: "20px" }}><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>}
-                    {ins.type === "info" && <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" style={{ width: "20px", height: "20px" }}><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>}
+              {/* Interactive Tooltip */}
+              <div
+                className={`absolute z-50 pointer-events-none transition-all duration-200 ${tooltip.visible ? "opacity-100 scale-100" : "opacity-0 scale-95"}`}
+                style={{ 
+                  left: tooltip.x, 
+                  top: tooltip.y - 120,
+                  transform: `translateX(-50%)`
+                }}
+              >
+                <div className="glass p-3 rounded-lg shadow-xl min-w-[200px] border border-border">
+                  <div className="text-xs font-semibold text-muted-foreground mb-2 pb-2 border-b border-border">
+                    {tooltip.visible && new Date(tooltip.dateStr).toLocaleDateString("en-IN", { weekday: "long", day: "numeric", month: "long" })}
                   </div>
-                  <div className="insight-item-content">
-                    <h4>{ins.title}</h4>
-                    <p style={{ fontWeight: 600, color: "var(--text-primary)", marginBottom: "0.25rem" }}>{ins.summary}</p>
-                    <p>{ins.description}</p>
+                  <div className="flex justify-between items-center mb-1 text-sm">
+                    <span className="text-muted-foreground">Outflow</span>
+                    <span className={`font-mono font-medium ${tooltip.activeType === 'outflow' ? 'text-foreground' : 'text-muted-foreground'}`}>
+                      {formatINR(tooltip.outflow)}
+                    </span>
+                  </div>
+                  <div className="flex justify-between items-center text-sm">
+                    <span className="text-muted-foreground">Balance</span>
+                    <span className={`font-mono font-bold ${tooltip.balance < 0 ? 'text-destructive' : tooltip.activeType === 'balance' ? 'text-primary' : 'text-foreground'}`}>
+                      {formatINR(tooltip.balance)}
+                    </span>
                   </div>
                 </div>
-              ))}
+              </div>
             </div>
           </div>
         </div>
 
-        <div className="insights-column">
-          <div className="panel-card">
-            <h3>AI Insight Engine Simulator</h3>
-            <p style={{ fontSize: "0.8rem", color: "var(--text-secondary)", margin: "0.5rem 0 1rem 0", lineHeight: 1.4 }}>
-              Toggle filters or update details in the app to see how AI recommendations change. Use the sandbox below to simulate alerts manually.
+        {/* Right Sidebar Column */}
+        <div className="space-y-6">
+          
+          {/* Engine Simulator */}
+          <div className="bg-card border border-border rounded-xl shadow-sm p-6 hover-lift">
+            <div className="flex items-center gap-2 mb-4 text-primary">
+              <Calculator className="w-5 h-5" />
+              <h3 className="text-lg font-semibold tracking-tight text-foreground">Balance Simulator</h3>
+            </div>
+            <p className="text-sm text-muted-foreground mb-4 leading-relaxed">
+              Adjust your expected balance to see how AI recommendations respond to liquidity changes.
             </p>
-
-            <div className="form-group">
-              <label htmlFor="sim-weekly-cash" id="sim-weekly-cash-label">Simulate Weekly Account Balance (₹)</label>
-              <input
-                type="number"
-                id="sim-weekly-cash"
-                className="form-control"
-                value={localSimBalance}
-                onChange={(e) => setLocalSimBalance(e.target.value)}
-              />
-            </div>
-
-            <button className="btn-primary" id="btn-recalc-ai-insights" style={{ width: "100%", justifyContent: "center" }} onClick={handleSimulate}>
-              Re-run AI Analytics
-            </button>
-          </div>
-
-          <div className="panel-card">
-            <h3>Development Roadmap</h3>
-            <div className="roadmap-timeline">
-              <div className="roadmap-node completed">
-                <div className="roadmap-card">
-                  <h4>Phase 1: Foundation</h4>
-                  <ul>
-                    <li className="checked">Account Login Mockup</li>
-                    <li className="checked">Modular Alert Dashboard</li>
-                    <li className="checked">Add Reminders Engine</li>
-                  </ul>
-                </div>
+            <div className="space-y-4">
+              <div>
+                <label className="block text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-2">Simulated Cash (₹)</label>
+                <input
+                  type="number"
+                  value={localSimBalance}
+                  onChange={(e) => setLocalSimBalance(e.target.value)}
+                  className="w-full px-4 py-2.5 rounded-lg border border-border bg-background focus:outline-none focus:ring-2 focus:ring-primary/50 font-mono text-sm"
+                />
               </div>
-              <div className="roadmap-node active">
-                <div className="roadmap-card">
-                  <h4>Phase 2: Enhanced Reminders</h4>
-                  <ul>
-                    <li className="checked">Email Alert Delivery Mock</li>
-                    <li className="checked">Global Fuzzy Search Filters</li>
-                  </ul>
-                </div>
-              </div>
+              <button 
+                onClick={handleSimulate}
+                className="w-full py-2.5 bg-primary hover:bg-primary/90 text-primary-foreground text-sm font-semibold rounded-lg flex items-center justify-center gap-2 hover-lift shadow-sm transition-all"
+              >
+                <RefreshCw className="w-4 h-4" /> Run Simulation
+              </button>
             </div>
           </div>
+
+          {/* AI Insights Feed */}
+          <div className="bg-card border border-border rounded-xl shadow-sm p-6 flex-1 hover-lift">
+            <h3 className="text-lg font-semibold tracking-tight mb-4">Advisory Insights</h3>
+            <div className="space-y-4">
+              {insights.map((ins, idx) => {
+                let Icon = Info;
+                let colorClass = "text-blue-500 bg-blue-500/10 border-blue-500/20";
+                if (ins.type === "danger") {
+                  Icon = AlertTriangle;
+                  colorClass = "text-destructive bg-destructive/10 border-destructive/20";
+                } else if (ins.type === "warning") {
+                  Icon = AlertTriangle;
+                  colorClass = "text-amber-500 bg-amber-500/10 border-amber-500/20";
+                } else if (ins.type === "success") {
+                  Icon = CheckCircle2;
+                  colorClass = "text-emerald-500 bg-emerald-500/10 border-emerald-500/20";
+                }
+
+                return (
+                  <div key={idx} className={`p-4 rounded-xl border ${colorClass} bg-opacity-50`}>
+                    <div className="flex gap-3">
+                      <Icon className="w-5 h-5 shrink-0 mt-0.5" />
+                      <div>
+                        <h4 className="text-sm font-bold tracking-tight mb-1">{ins.title}</h4>
+                        <p className="text-xs font-medium mb-1 opacity-90">{ins.summary}</p>
+                        <p className="text-xs opacity-75 leading-relaxed">{ins.description}</p>
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+          
         </div>
       </div>
-    </section>
+    </div>
   );
 }

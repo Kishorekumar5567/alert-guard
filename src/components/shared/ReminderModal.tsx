@@ -4,6 +4,7 @@ import React, { useState } from "react";
 import { useReminderStore } from "@/store/reminder.store";
 import { useAppStore } from "@/store/app.store";
 import { showToast } from "@/lib/toast";
+import { X, Lock } from "lucide-react";
 
 export function ReminderModal() {
   const isModalOpen = useReminderStore((state) => state.isModalOpen);
@@ -48,43 +49,64 @@ export function ReminderModal() {
     showToast("Reminder Created", `Successfully scheduled alert for "${title}"`, "success");
     
     closeModal();
-    // Reset
     setTitle("");
     setAmount("");
     setDueDate("");
   };
 
   return (
-    <div className="modal-overlay active" id="reminder-modal">
-      <div className="modal-box">
-        <div className="modal-header">
-          <h3 id="modal-title-text">Create New Reminder</h3>
-          <button className="close-modal-btn" id="modal-close-btn" aria-label="Close Dialog" onClick={closeModal}>
-            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" style={{ width: "20px", height: "20px" }}><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-background/80 backdrop-blur-sm animate-in fade-in duration-200">
+      <div className="bg-card w-full max-w-2xl border border-border shadow-2xl rounded-2xl overflow-hidden animate-in zoom-in-95 duration-300">
+        
+        <div className="flex items-center justify-between p-6 border-b border-border bg-secondary/30">
+          <h3 className="text-xl font-bold tracking-tight text-foreground">Create New Reminder</h3>
+          <button 
+            onClick={closeModal}
+            className="p-2 text-muted-foreground hover:bg-background hover:text-foreground rounded-lg transition-colors"
+          >
+            <X className="w-5 h-5" />
           </button>
         </div>
 
-        <form id="reminder-form" onSubmit={handleSubmit}>
-          <div className="modal-body">
+        <form onSubmit={handleSubmit}>
+          <div className="p-6 space-y-6 max-h-[70vh] overflow-y-auto custom-scrollbar">
+            
             {/* Title */}
-            <div className="form-group">
-              <label htmlFor="form-title">Reminder Title *</label>
-              <input type="text" id="form-title" className="form-control" placeholder="e.g., Credit Card Bill, Gas Booking" value={title} onChange={e => setTitle(e.target.value)} required />
+            <div>
+              <label className="block text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-2">Reminder Title *</label>
+              <input 
+                type="text" 
+                className="w-full px-4 py-2.5 rounded-lg border border-border bg-background focus:outline-none focus:ring-2 focus:ring-primary/50 text-sm" 
+                placeholder="e.g., Credit Card Bill, Gas Booking" 
+                value={title} 
+                onChange={e => setTitle(e.target.value)} 
+                required 
+              />
             </div>
 
             {/* Module & Category */}
-            <div className="form-row">
-              <div className="form-group">
-                <label htmlFor="form-module">Module *</label>
-                <select id="form-module" className="form-control" value={module} onChange={e => setModule(e.target.value)} required>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div>
+                <label className="block text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-2">Module *</label>
+                <select 
+                  className="w-full px-4 py-2.5 rounded-lg border border-border bg-background focus:outline-none focus:ring-2 focus:ring-primary/50 text-sm" 
+                  value={module} 
+                  onChange={e => setModule(e.target.value)} 
+                  required
+                >
                   <option value="business">Business</option>
                   <option value="family">Family</option>
                   <option value="finance">Finance</option>
                 </select>
               </div>
-              <div className="form-group">
-                <label htmlFor="form-category">Category *</label>
-                <select id="form-category" className="form-control" value={category} onChange={e => setCategory(e.target.value)} required>
+              <div>
+                <label className="block text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-2">Category *</label>
+                <select 
+                  className="w-full px-4 py-2.5 rounded-lg border border-border bg-background focus:outline-none focus:ring-2 focus:ring-primary/50 text-sm" 
+                  value={category} 
+                  onChange={e => setCategory(e.target.value)} 
+                  required
+                >
                   <option value="electricity">Electricity Bill</option>
                   <option value="credit_card">Credit Card</option>
                   <option value="emi">EMI</option>
@@ -96,21 +118,39 @@ export function ReminderModal() {
             </div>
 
             {/* Amount & Due Date */}
-            <div className="form-row">
-              <div className="form-group">
-                <label htmlFor="form-amount" id="form-amount-label">Amount (₹) *</label>
-                <input type="number" id="form-amount" className="form-control" placeholder="0" min="0" value={amount} onChange={e => setAmount(e.target.value)} required />
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div>
+                <label className="block text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-2">Amount (₹) *</label>
+                <input 
+                  type="number" 
+                  className="w-full px-4 py-2.5 rounded-lg border border-border bg-background focus:outline-none focus:ring-2 focus:ring-primary/50 text-sm font-mono" 
+                  placeholder="0" 
+                  min="0" 
+                  value={amount} 
+                  onChange={e => setAmount(e.target.value)} 
+                  required 
+                />
               </div>
-              <div className="form-group">
-                <label htmlFor="form-due-date">Due Date *</label>
-                <input type="date" id="form-due-date" className="form-control" value={dueDate} onChange={e => setDueDate(e.target.value)} required />
+              <div>
+                <label className="block text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-2">Due Date *</label>
+                <input 
+                  type="date" 
+                  className="w-full px-4 py-2.5 rounded-lg border border-border bg-background focus:outline-none focus:ring-2 focus:ring-primary/50 text-sm" 
+                  value={dueDate} 
+                  onChange={e => setDueDate(e.target.value)} 
+                  required 
+                />
               </div>
             </div>
 
             {/* Recurrence Option */}
-            <div className="form-group">
-              <label htmlFor="form-recurrence">Recurrence Cycle</label>
-              <select id="form-recurrence" className="form-control" value={recurrence} onChange={e => setRecurrence(e.target.value)}>
+            <div>
+              <label className="block text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-2">Recurrence Cycle</label>
+              <select 
+                className="w-full px-4 py-2.5 rounded-lg border border-border bg-background focus:outline-none focus:ring-2 focus:ring-primary/50 text-sm" 
+                value={recurrence} 
+                onChange={e => setRecurrence(e.target.value)}
+              >
                 <option value="none">One-time</option>
                 <option value="monthly">Monthly (Recurring)</option>
                 <option value="yearly">Yearly (Recurring)</option>
@@ -118,65 +158,62 @@ export function ReminderModal() {
             </div>
 
             {/* Reminder Schedule Config */}
-            <div className="form-group">
-              <label>Reminder Schedule (Days in Advance)</label>
-              <div className="form-checkbox-group">
-                <label className="checkbox-label"><input type="checkbox" value="30" /> 30 Days</label>
-                <label className="checkbox-label"><input type="checkbox" value="15" /> 15 Days</label>
-                <label className="checkbox-label"><input type="checkbox" value="7" defaultChecked /> 7 Days</label>
-                <label className="checkbox-label"><input type="checkbox" value="3" defaultChecked /> 3 Days</label>
-                <label className="checkbox-label"><input type="checkbox" value="1" defaultChecked /> 1 Day</label>
-                <label className="checkbox-label"><input type="checkbox" value="0" defaultChecked /> Due Day</label>
+            <div>
+              <label className="block text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-3">Reminder Schedule (Days in Advance)</label>
+              <div className="flex flex-wrap gap-3">
+                {['30', '15', '7', '3', '1', '0'].map(val => (
+                  <label key={val} className="flex items-center gap-2 text-sm font-medium cursor-pointer">
+                    <input type="checkbox" className="w-4 h-4 rounded border-border text-primary focus:ring-primary/50" defaultChecked={['7', '3', '1', '0'].includes(val)} />
+                    {val === '0' ? 'Due Day' : `${val} Days`}
+                  </label>
+                ))}
               </div>
             </div>
 
             {/* Notification Channels Config */}
-            <div className="form-group">
-              <label>Notification Channels</label>
-              <div className="form-checkbox-group" style={{ gridTemplateColumns: "1fr 1fr" }}>
-                <label className="checkbox-label">
-                  <input type="checkbox" checked={channels.push} onChange={e => setChannels(c => ({...c, push: e.target.checked}))} /> Push Alert
+            <div>
+              <label className="block text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-3">Notification Channels</label>
+              <div className="grid grid-cols-2 gap-4">
+                <label className="flex items-center gap-2 p-3 rounded-lg border border-border bg-secondary/30 cursor-pointer hover:bg-secondary/50 transition-colors">
+                  <input type="checkbox" checked={channels.push} onChange={e => setChannels(c => ({...c, push: e.target.checked}))} className="w-4 h-4 rounded border-border text-primary focus:ring-primary/50" /> 
+                  <span className="text-sm font-medium">Push Alert</span>
                 </label>
                 
-                {plan === "free" ? (
-                  <label className="checkbox-label locked" id="lbl-chan-email">
-                    <input type="checkbox" disabled /> Email
-                    <span className="lock-badge">Prem</span>
-                  </label>
-                ) : (
-                  <label className="checkbox-label" id="lbl-chan-email">
-                    <input type="checkbox" checked={channels.email} onChange={e => setChannels(c => ({...c, email: e.target.checked}))} /> Email
-                  </label>
-                )}
+                <label className={`flex items-center justify-between p-3 rounded-lg border border-border ${plan === "free" ? 'bg-background opacity-60 cursor-not-allowed' : 'bg-secondary/30 cursor-pointer hover:bg-secondary/50 transition-colors'}`}>
+                  <div className="flex items-center gap-2">
+                    <input type="checkbox" disabled={plan === "free"} checked={channels.email} onChange={e => setChannels(c => ({...c, email: e.target.checked}))} className="w-4 h-4 rounded border-border text-primary focus:ring-primary/50" />
+                    <span className="text-sm font-medium">Email</span>
+                  </div>
+                  {plan === "free" && <Lock className="w-3.5 h-3.5 text-muted-foreground" />}
+                </label>
 
-                {plan === "free" ? (
-                  <label className="checkbox-label locked" id="lbl-chan-whatsapp">
-                    <input type="checkbox" disabled /> WhatsApp
-                    <span className="lock-badge">Prem</span>
-                  </label>
-                ) : (
-                  <label className="checkbox-label" id="lbl-chan-whatsapp">
-                    <input type="checkbox" checked={channels.whatsapp} onChange={e => setChannels(c => ({...c, whatsapp: e.target.checked}))} /> WhatsApp
-                  </label>
-                )}
+                <label className={`flex items-center justify-between p-3 rounded-lg border border-border ${plan === "free" ? 'bg-background opacity-60 cursor-not-allowed' : 'bg-secondary/30 cursor-pointer hover:bg-secondary/50 transition-colors'}`}>
+                  <div className="flex items-center gap-2">
+                    <input type="checkbox" disabled={plan === "free"} checked={channels.whatsapp} onChange={e => setChannels(c => ({...c, whatsapp: e.target.checked}))} className="w-4 h-4 rounded border-border text-primary focus:ring-primary/50" />
+                    <span className="text-sm font-medium">WhatsApp</span>
+                  </div>
+                  {plan === "free" && <Lock className="w-3.5 h-3.5 text-muted-foreground" />}
+                </label>
 
-                {plan === "free" || plan === "personal" ? (
-                  <label className="checkbox-label locked" id="lbl-chan-sms">
-                    <input type="checkbox" disabled /> SMS
-                    <span className="lock-badge">Prem</span>
-                  </label>
-                ) : (
-                  <label className="checkbox-label" id="lbl-chan-sms">
-                    <input type="checkbox" checked={channels.sms} onChange={e => setChannels(c => ({...c, sms: e.target.checked}))} /> SMS
-                  </label>
-                )}
+                <label className={`flex items-center justify-between p-3 rounded-lg border border-border ${['free', 'personal'].includes(plan) ? 'bg-background opacity-60 cursor-not-allowed' : 'bg-secondary/30 cursor-pointer hover:bg-secondary/50 transition-colors'}`}>
+                  <div className="flex items-center gap-2">
+                    <input type="checkbox" disabled={['free', 'personal'].includes(plan)} checked={channels.sms} onChange={e => setChannels(c => ({...c, sms: e.target.checked}))} className="w-4 h-4 rounded border-border text-primary focus:ring-primary/50" />
+                    <span className="text-sm font-medium">SMS</span>
+                  </div>
+                  {['free', 'personal'].includes(plan) && <Lock className="w-3.5 h-3.5 text-muted-foreground" />}
+                </label>
               </div>
             </div>
+            
           </div>
 
-          <div className="modal-footer">
-            <button type="button" className="btn-secondary" onClick={closeModal}>Cancel</button>
-            <button type="submit" className="btn-primary">Save Reminder</button>
+          <div className="flex items-center justify-end gap-3 p-6 border-t border-border bg-secondary/30">
+            <button type="button" onClick={closeModal} className="px-5 py-2.5 text-sm font-semibold rounded-lg bg-background border border-border hover:bg-secondary transition-colors text-foreground">
+              Cancel
+            </button>
+            <button type="submit" className="px-5 py-2.5 bg-primary hover:bg-primary/90 text-primary-foreground text-sm font-semibold rounded-lg shadow-sm transition-all hover-lift">
+              Save Reminder
+            </button>
           </div>
         </form>
       </div>

@@ -5,37 +5,29 @@ import { useReminderStore } from "@/store/reminder.store";
 import { Reminder } from "@/types";
 import { formatINR, getDaysDifference } from "@/lib/utils";
 import { showToast } from "@/lib/toast";
+import { 
+  Search, 
+  Filter, 
+  MoreVertical, 
+  Play, 
+  Edit3, 
+  Trash2, 
+  BellRing,
+  Inbox,
+  Plus
+} from "lucide-react";
 
 const CATEGORY_LABEL_MAP: Record<string, string> = {
-  gst: "GST",
-  vendor_payment: "Vendor Payments",
-  customer_invoice: "Customer Invoice Follow-up",
-  employee_salary: "Employee Salary",
-  office_rent: "Office Rent",
-  professional_tax: "Professional Tax",
-  tds: "TDS",
-  license_renewal: "License Renewal",
-  amc_renewal: "AMC Renewal",
-  electricity: "Electricity Bill",
-  water: "Water Bill",
-  gas: "Gas Booking",
-  mobile: "Mobile Recharge",
-  broadband: "Broadband",
-  ott: "OTT Subscription",
-  school_fees: "School Fees",
-  property_tax: "Property Tax",
-  passport: "Passport Renewal",
-  vehicle_service: "Vehicle Service",
-  credit_card: "Credit Card",
-  emi: "EMI",
-  home_loan: "Home Loan",
-  personal_loan: "Personal Loan",
-  lic: "LIC Premium",
-  health_insurance: "Health Insurance",
-  car_insurance: "Car Insurance",
-  sip: "SIP",
-  fixed_deposit: "Fixed Deposit",
-  income_tax: "Income Tax",
+  gst: "GST", vendor_payment: "Vendor Payments", customer_invoice: "Customer Invoice",
+  employee_salary: "Employee Salary", office_rent: "Office Rent", professional_tax: "Professional Tax",
+  tds: "TDS", license_renewal: "License Renewal", amc_renewal: "AMC Renewal",
+  electricity: "Electricity Bill", water: "Water Bill", gas: "Gas Booking",
+  mobile: "Mobile Recharge", broadband: "Broadband", ott: "OTT Subscription",
+  school_fees: "School Fees", property_tax: "Property Tax", passport: "Passport Renewal",
+  vehicle_service: "Vehicle Service", credit_card: "Credit Card", emi: "EMI",
+  home_loan: "Home Loan", personal_loan: "Personal Loan", lic: "LIC Premium",
+  health_insurance: "Health Insurance", car_insurance: "Car Insurance", sip: "SIP",
+  fixed_deposit: "Fixed Deposit", income_tax: "Income Tax",
 };
 
 export default function RemindersPage() {
@@ -81,169 +73,184 @@ export default function RemindersPage() {
   list.sort((a, b) => new Date(a.dueDate).getTime() - new Date(b.dueDate).getTime());
 
   return (
-    <section id="view-reminders" className="app-view active">
-      <div className="reminders-toolbar">
-        <div className="filter-controls">
-          <select
-            id="reminder-filter-module"
-            className="select-custom"
-            value={filterModule}
-            onChange={(e) => setFilterModule(e.target.value)}
-          >
-            <option value="all">All Modules</option>
-            <option value="business">Business</option>
-            <option value="family">Family</option>
-            <option value="finance">Finance</option>
-          </select>
-
-          <select
-            id="reminder-filter-schedule"
-            className="select-custom"
-            value={filterSchedule}
-            onChange={(e) => setFilterSchedule(e.target.value)}
-          >
-            <option value="all">All Schedules</option>
-            <option value="today">Due Today</option>
-            <option value="soon">Due in 7 Days</option>
-            <option value="month">Due this Month</option>
-          </select>
+    <div className="space-y-6 animate-in fade-in duration-500">
+      
+      {/* Toolbar */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-card border border-border rounded-xl p-4 shadow-sm">
+        <div className="flex items-center gap-3">
+          <div className="relative">
+            <Filter className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+            <select
+              value={filterModule}
+              onChange={(e) => setFilterModule(e.target.value)}
+              className="pl-9 pr-8 py-2 rounded-lg border border-border bg-background text-sm font-medium focus:ring-2 focus:ring-primary/20 outline-none appearance-none cursor-pointer hover:bg-secondary/50 transition-colors"
+            >
+              <option value="all">All Modules</option>
+              <option value="business">Business</option>
+              <option value="family">Family</option>
+              <option value="finance">Finance</option>
+            </select>
+          </div>
+          <div className="relative">
+            <select
+              value={filterSchedule}
+              onChange={(e) => setFilterSchedule(e.target.value)}
+              className="px-4 pr-8 py-2 rounded-lg border border-border bg-background text-sm font-medium focus:ring-2 focus:ring-primary/20 outline-none appearance-none cursor-pointer hover:bg-secondary/50 transition-colors"
+            >
+              <option value="all">All Schedules</option>
+              <option value="today">Due Today</option>
+              <option value="soon">Due in 7 Days</option>
+              <option value="month">Due this Month</option>
+            </select>
+          </div>
         </div>
-
-        <button className="btn-primary" id="btn-add-reminder-toolbar" onClick={() => useReminderStore.getState().openModal()}>
-          Add New Reminder
+        
+        <button 
+          onClick={() => useReminderStore.getState().openModal()}
+          className="flex items-center gap-2 px-4 py-2 bg-primary text-primary-foreground text-sm font-medium rounded-lg hover-lift shadow-sm transition-all"
+        >
+          <Plus className="w-4 h-4" />
+          <span>New Reminder</span>
         </button>
       </div>
 
-      <div className="reminders-table-container">
-        <table className="reminders-table">
-          <thead>
-            <tr>
-              <th>Status</th>
-              <th>Reminder Name</th>
-              <th>Category</th>
-              <th>Due Date</th>
-              <th>Amount</th>
-              <th>Active Channels</th>
-              <th>Actions</th>
-            </tr>
-          </thead>
-          <tbody id="reminders-table-body">
-            {list.length === 0 ? (
-              <tr>
-                <td colSpan={7} className="empty-state" style={{ textAlign: "center" }}>
-                  <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" style={{ width: "36px", height: "36px", marginBottom: "0.5rem" }}><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9.172 16.172a4 4 0 015.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-                  <p>No reminders match the selected criteria.</p>
-                </td>
+      {/* Table Container */}
+      <div className="bg-card border border-border rounded-xl shadow-sm overflow-hidden">
+        <div className="overflow-x-auto">
+          <table className="w-full text-left border-collapse">
+            <thead>
+              <tr className="bg-secondary/50 border-b border-border">
+                <th className="px-6 py-4 text-xs font-semibold text-muted-foreground uppercase tracking-wider">Status</th>
+                <th className="px-6 py-4 text-xs font-semibold text-muted-foreground uppercase tracking-wider">Reminder Name</th>
+                <th className="px-6 py-4 text-xs font-semibold text-muted-foreground uppercase tracking-wider">Category</th>
+                <th className="px-6 py-4 text-xs font-semibold text-muted-foreground uppercase tracking-wider">Due Date</th>
+                <th className="px-6 py-4 text-xs font-semibold text-muted-foreground uppercase tracking-wider text-right">Amount</th>
+                <th className="px-6 py-4 text-xs font-semibold text-muted-foreground uppercase tracking-wider text-right">Actions</th>
               </tr>
-            ) : (
-              list.map((rem: Reminder) => {
-                const daysLeft = getDaysDifference(rem.dueDate);
-                let statusLight = "green";
-                let statusText = "Upcoming";
-                if (daysLeft < 0) {
-                  statusLight = "red";
-                  statusText = "Overdue";
-                } else if (daysLeft === 0) {
-                  statusLight = "red";
-                  statusText = "Due Today";
-                } else if (daysLeft === 1) {
-                  statusLight = "orange";
-                  statusText = "Due Tomorrow";
-                }
+            </thead>
+            <tbody className="divide-y divide-border">
+              {list.length === 0 ? (
+                <tr>
+                  <td colSpan={6} className="px-6 py-12 text-center">
+                    <div className="flex flex-col items-center justify-center text-muted-foreground">
+                      <Inbox className="w-12 h-12 mb-3 opacity-20" />
+                      <p className="text-sm font-medium">No reminders found.</p>
+                      <p className="text-xs mt-1">Try adjusting your filters or search.</p>
+                    </div>
+                  </td>
+                </tr>
+              ) : (
+                list.map((rem: Reminder) => {
+                  const daysLeft = getDaysDifference(rem.dueDate);
+                  let statusColor = "bg-emerald-500";
+                  let statusBg = "bg-emerald-500/10";
+                  let statusTextColor = "text-emerald-600 dark:text-emerald-400";
+                  let statusText = "Upcoming";
+                  
+                  if (daysLeft < 0) {
+                    statusColor = "bg-destructive";
+                    statusBg = "bg-destructive/10";
+                    statusTextColor = "text-destructive";
+                    statusText = "Overdue";
+                  } else if (daysLeft === 0) {
+                    statusColor = "bg-destructive";
+                    statusBg = "bg-destructive/10";
+                    statusTextColor = "text-destructive";
+                    statusText = "Due Today";
+                  } else if (daysLeft === 1) {
+                    statusColor = "bg-amber-500";
+                    statusBg = "bg-amber-500/10";
+                    statusTextColor = "text-amber-600 dark:text-amber-500";
+                    statusText = "Due Tomorrow";
+                  }
 
-                const catLabel = CATEGORY_LABEL_MAP[rem.category] || rem.category;
+                  const catLabel = CATEGORY_LABEL_MAP[rem.category] || rem.category;
+                  const formattedDate = new Date(rem.dueDate).toLocaleDateString("en-IN", {
+                    day: "numeric", month: "short", year: "numeric",
+                  });
 
-                const formattedDate = new Date(rem.dueDate).toLocaleDateString("en-IN", {
-                  day: "numeric",
-                  month: "short",
-                  year: "numeric",
-                });
-
-                return (
-                  <tr key={rem.id}>
-                    <td>
-                      <div style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}>
-                        <span className={`status-dot ${statusLight}`}></span>
-                        <span style={{ fontSize: "0.8rem", fontWeight: 600 }}>{statusText}</span>
-                      </div>
-                    </td>
-                    <td>
-                      <div style={{ fontWeight: 600 }}>{rem.title}</div>
-                    </td>
-                    <td>
-                      <div style={{ display: "flex", flexDirection: "column", gap: "0.2rem", alignItems: "flex-start" }}>
-                        <span className={`tag-module ${rem.module}`} style={{ fontSize: "0.6rem" }}>{rem.module}</span>
-                        <span style={{ fontSize: "0.8rem", color: "var(--text-secondary)" }}>{catLabel}</span>
-                      </div>
-                    </td>
-                    <td>
-                      <div style={{ fontSize: "0.9rem" }}>{formattedDate}</div>
-                      <div style={{ fontSize: "0.75rem", color: "var(--text-muted)" }}>
-                        {daysLeft === 0 ? "Due Today" : daysLeft > 0 ? `${daysLeft} days left` : `${Math.abs(daysLeft)} days overdue`}
-                      </div>
-                    </td>
-                    <td>
-                      <div style={{ fontWeight: 700, color: "var(--text-primary)" }}>{formatINR(rem.amount)}</div>
-                    </td>
-                    <td>
-                      <div style={{ display: "flex", gap: "0.25rem", flexWrap: "wrap" }}>
-                        {rem.channels.map((c) => (
-                          <span
-                            key={c}
-                            style={{
-                              fontSize: "0.75rem",
-                              backgroundColor: "var(--bg-tertiary)",
-                              padding: "0.15rem 0.4rem",
-                              borderRadius: "4px",
-                              border: "1px solid var(--border-color)",
-                              textTransform: "capitalize",
+                  return (
+                    <tr key={rem.id} className="group hover:bg-secondary/30 transition-colors">
+                      <td className="px-6 py-4 whitespace-nowrap">
+                        <div className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold ${statusBg} ${statusTextColor}`}>
+                          <span className={`w-1.5 h-1.5 rounded-full ${statusColor}`}></span>
+                          {statusText}
+                        </div>
+                      </td>
+                      <td className="px-6 py-4">
+                        <div className="flex items-center gap-3">
+                          <div className="w-10 h-10 rounded-lg bg-secondary flex items-center justify-center border border-border">
+                            <BellRing className="w-5 h-5 text-muted-foreground" />
+                          </div>
+                          <div>
+                            <p className="text-sm font-semibold text-foreground">{rem.title}</p>
+                            <div className="flex gap-1 mt-1">
+                              {rem.channels.map(c => (
+                                <span key={c} className="text-[10px] uppercase tracking-wider font-bold bg-secondary text-muted-foreground px-1.5 py-0.5 rounded border border-border/50">
+                                  {c}
+                                </span>
+                              ))}
+                            </div>
+                          </div>
+                        </div>
+                      </td>
+                      <td className="px-6 py-4">
+                        <div className="flex flex-col">
+                          <span className="text-xs font-semibold text-foreground uppercase tracking-wider">{rem.module}</span>
+                          <span className="text-xs text-muted-foreground">{catLabel}</span>
+                        </div>
+                      </td>
+                      <td className="px-6 py-4">
+                        <div className="text-sm font-medium text-foreground">{formattedDate}</div>
+                        <div className="text-xs text-muted-foreground">
+                          {daysLeft === 0 ? "Today" : daysLeft > 0 ? `In ${daysLeft} days` : `${Math.abs(daysLeft)} days ago`}
+                        </div>
+                      </td>
+                      <td className="px-6 py-4 text-right whitespace-nowrap">
+                        <span className="text-sm font-bold font-mono text-foreground">{formatINR(rem.amount)}</span>
+                      </td>
+                      <td className="px-6 py-4 text-right">
+                        <div className="flex justify-end items-center gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
+                          <button 
+                            onClick={() => {
+                              showToast(`${rem.title}`, `Mock notification sent: ${formatINR(rem.amount)} due on ${formattedDate}.`, daysLeft <= 0 ? "danger" : "info");
                             }}
+                            className="p-1.5 text-muted-foreground hover:text-primary hover:bg-primary/10 rounded-md transition-colors"
+                            title="Simulate Alert"
                           >
-                            {c}
-                          </span>
-                        ))}
-                      </div>
-                    </td>
-                    <td>
-                      <div style={{ display: "flex", gap: "0.25rem" }}>
-                        <button
-                          className="action-btn sim-trigger"
-                          title="Simulate alert delivery"
-                          aria-label="Simulate alert delivery"
-                          onClick={() => {
-                            let toastType: "info" | "warning" | "danger" | "success" = "info";
-                            const dL = getDaysDifference(rem.dueDate);
-                            if (dL === 0) toastType = "danger";
-                            else if (dL === 1) toastType = "warning";
-                            showToast(`${rem.title} Reminder`, `Mock notification sent: ${rem.title} of ${formatINR(rem.amount)} is due on ${new Date(rem.dueDate).toLocaleDateString('en-IN')}. Channels active: ${rem.channels.join(', ')}.`, toastType);
-                          }}
-                        >
-                          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" style={{ width: "16px", height: "16px" }}><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"></path></svg>
+                            <Play className="w-4 h-4" />
+                          </button>
+                          <button 
+                            className="p-1.5 text-muted-foreground hover:text-foreground hover:bg-secondary rounded-md transition-colors"
+                            title="Edit"
+                          >
+                            <Edit3 className="w-4 h-4" />
+                          </button>
+                          <button 
+                            onClick={() => {
+                              if (confirm(`Are you sure you want to delete "${rem.title}"?`)) {
+                                deleteReminder(rem.id);
+                              }
+                            }}
+                            className="p-1.5 text-muted-foreground hover:text-destructive hover:bg-destructive/10 rounded-md transition-colors"
+                            title="Delete"
+                          >
+                            <Trash2 className="w-4 h-4" />
+                          </button>
+                        </div>
+                        {/* More options for mobile / when not hovering */}
+                        <button className="p-1.5 text-muted-foreground md:hidden group-hover:hidden">
+                          <MoreVertical className="w-4 h-4" />
                         </button>
-                        <button className="action-btn edit-trigger" title="Edit reminder" aria-label="Edit reminder">
-                          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" style={{ width: "16px", height: "16px" }}><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg>
-                        </button>
-                        <button
-                          className="action-btn delete-btn"
-                          title="Delete reminder"
-                          aria-label="Delete reminder"
-                          onClick={() => {
-                            if (confirm(`Are you sure you want to delete "${rem.title}"?`)) {
-                              deleteReminder(rem.id);
-                            }
-                          }}
-                        >
-                          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" style={{ width: "16px", height: "16px" }}><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
-                        </button>
-                      </div>
-                    </td>
-                  </tr>
-                );
-              })
-            )}
-          </tbody>
-        </table>
+                      </td>
+                    </tr>
+                  );
+                })
+              )}
+            </tbody>
+          </table>
+        </div>
       </div>
-    </section>
+    </div>
   );
 }

@@ -7,8 +7,8 @@ import { AuthOverlay } from "@/components/shared/AuthOverlay";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "AlertHub - Smart Alert & Reminder Management",
-  description: "AlertHub helps you organize business, family, and financial dues with smart alerts, notification channels, calendar sync, and AI-driven cash flow insights.",
+  title: "Alert Guard - Smart Alert & Reminder Management",
+  description: "Alert Guard helps you organize business, family, and financial dues with smart alerts, notification channels, calendar sync, and AI-driven cash flow insights.",
 };
 
 export default function RootLayout({
